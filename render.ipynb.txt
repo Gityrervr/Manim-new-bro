@@ -1,0 +1,86 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "# 🎬 Manim Render Notebook\n",
+    "Run any cell to render that scene. Video saves to `media/videos/`"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import subprocess, glob, os\n",
+    "from IPython.display import Video, display\n",
+    "\n",
+    "def render(file, classname, quality='-qh'):\n",
+    "    print(f'Rendering {classname}...')\n",
+    "    result = subprocess.run(\n",
+    "        ['python', '-m', 'manim', quality, '--disable_caching', file, classname],\n",
+    "        capture_output=True, text=True\n",
+    "    )\n",
+    "    if result.returncode != 0:\n",
+    "        print('ERROR:', result.stderr[-3000:])\n",
+    "        return\n",
+    "    videos = sorted(glob.glob('media/videos/**/*.mp4', recursive=True))\n",
+    "    if videos:\n",
+    "        latest = videos[-1]\n",
+    "        size = os.path.getsize(latest) / 1e6\n",
+    "        print(f'✅ Done! {latest} ({size:.1f} MB)')\n",
+    "        display(Video(latest, width=800))\n",
+    "    else:\n",
+    "        print('No video found')\n",
+    "\n",
+    "print('✅ render() function ready')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# ── Render Thales Theorem ──────────────────────\n",
+    "render('scenes/thales.py', 'ThalesTheorem')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# ── Render IES Q1-Q7 ──────────────────────────\n",
+    "render('scenes/ies_q1to7.py', 'IES1995Full')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "# ── Render any custom scene ───────────────────\n",
+    "# Change the filename and class name below\n",
+    "render('scenes/thales.py', 'ThalesTheorem', quality='-qm')  # -qm = 720p faster"
+   ]
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "name": "python",
+   "version": "3.11.0"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 4
+}
